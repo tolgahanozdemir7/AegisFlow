@@ -1,0 +1,82 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: af-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: AegisFlow
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: af-mongo-express
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_MONGODB_PORT: "27017"
+      ME_CONFIG_BASICAUTH: "false"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: AegisFlow.Api/Dockerfile
+    container_name: af-backend
+    restart: unless-stopped
+    ports:
+      - "5000:8080"
+    depends_on:
+      - mongodb
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Mongo__ConnectionString: mongodb://mongodb:27017
+      Mongo__DatabaseName: AegisFlow
+      FileStorage__UploadPath: /app/uploads
+      WorkerUrl: http://worker:8000
+      Security__HmacSigningKey: ${AF_HMAC_SIGNING_KEY}
+    volumes:
+      - uploads:/app/uploads
+
+  worker:
+    build:
+      context: ./worker
+    container_name: af-worker
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: AegisFlow
+      HMAC_SECRET: ${AF_HMAC_SIGNING_KEY}
+      EPOCH_SEAL_SALT: ${AF_EPOCH_SEAL_SALT:-${AF_HMAC_SIGNING_KEY}}
+      WORKER_PORT: "8000"
+      EPOCH_SEAL_ENABLED: ${AF_EPOCH_SEAL_ENABLED:-true}
+      SPARK_DRIVER_MEMORY: ${AF_SPARK_DRIVER_MEMORY:-1g}
+      SPARK_SHUFFLE_PARTITIONS: ${AF_SPARK_SHUFFLE_PARTITIONS:-4}
+    volumes:
+      - uploads:/app/uploads
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:5000
+    container_name: af-web
+    restart: unless-stopped
+    ports:
+      - "3010:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  uploads:

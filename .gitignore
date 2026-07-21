@@ -1,0 +1,49 @@
+# ──── SECRETS (kesinlikle commit edilmemeli) ─────────────────────
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+
+# ──── Build Outputs ──────────────────────────────────────────────
+**/bin/
+**/obj/
+*.user
+.vs/
+dist/
+.vite/
+node_modules/
+
+# ──── Python ─────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# ──── Logs & Temp ────────────────────────────────────────────────
+*.log
+*.tmp
+uploads/
+
+# ──── Test Output ────────────────────────────────────────────────
+sample-data/sampledataresults/
+TestResults/
+coverage/
+
+# ──── OS ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ──── IDE & Tool ─────────────────────────────────────────────────
+.idea/
+.claude/
+.cursor/
+.gemini/
+*.swp
+*.swo
+*~

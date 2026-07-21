@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="AegisFlow.Api/AegisFlow.Api.csproj" />
+  <Project Path="AegisFlow.Application/AegisFlow.Application.csproj" />
+  <Project Path="AegisFlow.Domain/AegisFlow.Domain.csproj" />
+  <Project Path="AegisFlow.Infrastructure/AegisFlow.Infrastructure.csproj" />
+  <Project Path="AegisFlow.Tests/AegisFlow.Tests.csproj" />
+</Solution>

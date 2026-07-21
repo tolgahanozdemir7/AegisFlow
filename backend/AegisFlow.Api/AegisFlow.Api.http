@@ -1,0 +1,6 @@
+@AegisFlow.Api_HostAddress = http://localhost:5232
+
+GET {{AegisFlow.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
